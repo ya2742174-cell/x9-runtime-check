@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#120000">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>تحذير أمني</title>
+<style>
+:root{
+  --red:#ff2b2b; --red-soft:#ff6b6b; --bg:#0b0000;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Courier New", monospace;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, "Noto Kufi Arabic", "Arial", sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{
+  background:radial-gradient(130% 85% at 50% -10%, #330000 0%, #0b0000 55%, #000 100%);
+  color:#ffdada;font-family:var(--sans);overflow:hidden;overscroll-behavior:none;
+  user-select:none;-webkit-user-select:none;-webkit-text-size-adjust:100%;
+}
+#hack{
+  position:fixed;inset:0;display:flex;flex-direction:column;gap:6px;
+  padding:calc(8px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom));
+  z-index:2;
+}
+/* ---------- overlays ---------- */
+#scan{position:fixed;inset:0;pointer-events:none;z-index:5;
+  background:repeating-linear-gradient(to bottom, rgba(255,0,0,.07) 0 1px, transparent 1px 3px);
+  mix-blend-mode:screen;animation:scanmove 8s linear infinite}
+#flick{position:fixed;inset:0;pointer-events:none;z-index:6;background:#ff0000;opacity:0;
+  animation:flick 4.2s steps(1,end) infinite}
+#vig{position:fixed;inset:0;pointer-events:none;z-index:4;
+  box-shadow:inset 0 0 120px 30px rgba(0,0,0,.9), inset 0 0 60px 8px rgba(120,0,0,.35)}
+#flash{position:fixed;inset:0;pointer-events:none;z-index:7;background:#ff1010;opacity:0}
+#flash.on{animation:flash .55s ease-out 3}
+@keyframes flash{0%{opacity:.34}100%{opacity:0}}
+@keyframes flick{0%,93%{opacity:0}93.5%{opacity:.10}94%{opacity:0}95%{opacity:.06}95.5%{opacity:0}100%{opacity:0}}
+@keyframes scanmove{from{background-position-y:0}to{background-position-y:120px}}
+@keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.12);opacity:.75}}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:.95;transform:none}}
+@keyframes blink{0%,49%{opacity:1}50%,100%{opacity:.15}}
+@keyframes shake{
+  0%,100%{transform:translate(0,0)}
+  20%{transform:translate(-4px,2px)}
+  40%{transform:translate(4px,-2px)}
+  60%{transform:translate(-3px,-1px)}
+  80%{transform:translate(3px,1px)}
+}
+body.shake #hack{animation:shake .38s linear infinite}
+
+/* ---------- top bar ---------- */
+.topbar{display:flex;align-items:center;justify-content:space-between;font-family:var(--mono);
+  font-size:9.5px;letter-spacing:.4px;color:#ff9c9c;opacity:.9}
+.brand{display:flex;align-items:center;gap:6px;font-weight:700;color:#ffc9c9}
+.shield{font-size:12px}
+.live{display:flex;align-items:center;gap:5px}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--red);box-shadow:0 0 8px var(--red);animation:pulse 1s infinite}
+
+/* ---------- warning ---------- */
+.head{text-align:center;margin-top:2px}
+.icon{font-size:30px;line-height:1;filter:drop-shadow(0 0 14px #ff0000);animation:pulse 1.05s infinite;display:inline-block}
+h1{margin:4px 0 0;font-size:clamp(23px,7.6vw,31px);font-weight:900;letter-spacing:-.4px;color:#fff;line-height:1.18}
+.glitch{position:relative;display:inline-block;color:#fff;
+  text-shadow:0 0 20px rgba(255,0,0,.55), 2px 0 0 rgba(255,30,50,.5), -2px 0 0 rgba(0,220,255,.28);
+  animation:gjit 4.6s infinite steps(1)}
+@keyframes gjit{0%,91%{transform:none}92%{transform:translate(-2px,0)}93%{transform:translate(2px,-1px)}94.5%{transform:translate(-1px,1px)}96%,100%{transform:none}}
+.sub{margin:5px 2px 0;font-size:12px;line-height:1.45;color:#ffb8b8}
+
+/* ---------- cards ---------- */
+.card{border:1px solid rgba(255,60,60,.42);border-radius:13px;padding:9px 11px;
+  background:linear-gradient(180deg,rgba(70,0,0,.5),rgba(18,0,0,.6));
+  box-shadow:0 0 22px rgba(255,0,0,.12) inset,0 0 14px rgba(255,0,0,.08)}
+.row{display:flex;align-items:flex-end;justify-content:space-between;gap:8px}
+.lbl{font-size:10px;color:#ff9a9a;letter-spacing:.2px;margin-bottom:2px}
+.pct{font-family:var(--mono);font-weight:800;font-size:clamp(26px,9vw,36px);line-height:1;color:#ff3b3b;
+  text-shadow:0 0 20px rgba(255,20,20,.75);white-space:nowrap}
+.pct small{font-size:14px;font-weight:700;opacity:.85}
+.bar{height:8px;border-radius:6px;background:#2a0505;border:1px solid #5a1010;overflow:hidden;margin-top:7px}
+.bar>i{display:block;height:100%;width:6%;border-radius:6px;
+  background:linear-gradient(90deg,#7a0000,#ff2b2b 60%,#ff8a8a);box-shadow:0 0 14px #ff2b2b;transition:width .5s ease}
+.cdbox{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.cd{font-family:var(--mono);font-size:clamp(19px,6.4vw,24px);font-weight:800;color:#ffd24d;
+  text-shadow:0 0 16px rgba(255,190,0,.55);letter-spacing:1px}
+.cdlbl{font-size:10.5px;color:#ffb8b8;line-height:1.35}
+.warnline{margin-top:6px;font-size:9.5px;font-family:var(--mono);color:#ff8f8f;opacity:.85;
+  display:flex;justify-content:space-between;gap:6px}
+.warnline span{direction:ltr;unicode-bidi:isolate}
+
+/* ---------- log ---------- */
+#log{flex:1;min-height:70px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;
+  font-family:var(--mono);font-size:10px;line-height:1.55;padding:7px 9px;border-radius:12px;
+  border:1px solid rgba(255,60,60,.28);background:rgba(0,0,0,.6);
+  -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 22px);
+  mask-image:linear-gradient(to bottom,transparent 0,#000 22px)}
+#log .l{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;animation:in .28s ease both}
+#log .t{color:#8a5a5a}
+.ok{color:#5df08a}.warn{color:#ffcf5c}.bad{color:#ff6060}.dim{color:#b98c8c}
+
+/* ---------- gate ---------- */
+.gate{border:1px solid rgba(255,60,60,.5);border-radius:14px;padding:10px 11px 11px;
+  background:linear-gradient(180deg,rgba(90,0,0,.42),rgba(20,0,0,.7))}
+.gate .q{font-size:12.5px;font-weight:700;color:#fff;margin-bottom:7px;text-align:center}
+.gate .q span{color:#ff6060}
+.field{display:flex;gap:7px}
+#word{
+  flex:1;min-width:0;font-family:var(--sans);font-size:16px;text-align:center;color:#fff;
+  background:#150000;border:1px solid #7d1414;border-radius:11px;padding:11px 8px;outline:none;
+  transition:border-color .15s, box-shadow .15s}
+#word::placeholder{color:#a76a6a;font-size:14px}
+#word:focus{border-color:#ff3b3b;box-shadow:0 0 0 3px rgba(255,40,40,.18)}
+#word.err{border-color:#ff2b2b;animation:shake .3s linear 2}
+#go{font-family:var(--sans);font-size:14px;font-weight:800;color:#fff;border:0;border-radius:11px;
+  padding:0 16px;background:linear-gradient(180deg,#c81f1f,#7d0808);box-shadow:0 4px 14px rgba(255,0,0,.25)}
+#go:active{transform:translateY(1px)}
+.hint{margin-top:6px;font-size:10.5px;color:#ffa0a0;text-align:center;line-height:1.4}
+.msg{margin-top:6px;font-size:11.5px;font-weight:700;text-align:center;min-height:15px;color:#ff5555}
+.msg.okc{color:#5df08a}
+
+/* ---------- stop screen ---------- */
+#stop{position:fixed;inset:0;z-index:20;display:none;flex-direction:column;align-items:center;justify-content:center;
+  gap:14px;padding:26px 20px calc(26px + env(safe-area-inset-bottom));text-align:center;
+  background:radial-gradient(120% 80% at 50% 0%, #04231a 0%, #04140f 55%, #010806 100%);
+  color:#d7ffe9;font-family:var(--sans)}
+#stop.show{display:flex}
+.tick{width:86px;height:86px;border-radius:50%;display:grid;place-items:center;font-size:44px;color:#0b2a1f;
+  background:linear-gradient(180deg,#6cf7a4,#22c46f);box-shadow:0 0 44px rgba(60,255,150,.35)}
+#stop h2{margin:0;font-size:26px;font-weight:900;color:#eafff2}
+#stop p{margin:0;font-size:13.5px;line-height:1.6;color:#9fe7c2;max-width:330px}
+.note{margin-top:4px;font-size:12.5px;line-height:1.65;color:#8ff0bd;border:1px dashed rgba(90,255,170,.35);
+  border-radius:13px;padding:11px 13px;background:rgba(0,60,35,.35);max-width:340px}
+.note b{color:#c8ffdf}
+.tag{font-family:var(--mono);font-size:10px;letter-spacing:1px;color:#5ad39a;opacity:.8}
+/* keep the input above the phone keyboard */
+#hack.kb{padding-bottom:calc(40vh + env(safe-area-inset-bottom))}
+#hack.kb #log{min-height:34px}
+/* small screens */
+@media (max-height:700px){
+  .sub{font-size:11px}
+  #log{font-size:9.5px;min-height:78px}
+  .icon{font-size:24px}
+  .gate .q{font-size:12px}
+}
+</style>
+</head>
+<body>
+
+<div id="scan"></div>
+<div id="vig"></div>
+<div id="flick"></div>
+<div id="flash"></div>
+
+<main id="hack">
+  <div class="topbar">
+    <div class="brand"><span class="shield">🛡</span><span>SECURE-GUARD v4.2.1</span></div>
+    <div class="live"><span class="dot"></span><span id="conn">اتصال مباشر</span></div>
+  </div>
+
+  <div class="head">
+    <div class="icon">⚠️</div>
+    <h1 class="glitch" data-text="تم اختراق جهازك">تم اختراق جهازك</h1>
+    <p class="sub">تم رصد وصول غير مصرّح به إلى بيانات هذا الجهاز.<br>جاري سحب الملفات الآن — لا تغلق الصفحة.</p>
+  </div>
+
+  <div class="card">
+    <div class="row">
+      <div>
+        <div class="lbl">نسبة سحب البيانات</div>
+        <div class="pct"><span id="pct">6</span><small>%</small></div>
+      </div>
+      <div style="text-align:left;font-family:var(--mono);font-size:9.5px;color:#ff9a9a;line-height:1.5">
+        <div>الملفات: <span id="files">184</span></div>
+        <div>الحجم: <span id="size">63</span> MB</div>
+      </div>
+    </div>
+    <div class="bar"><i id="barfill"></i></div>
+  </div>
+
+  <div class="card">
+    <div class="cdbox">
+      <div class="cdlbl">⏳ الوقت المتبقي<br>قبل رفع الملفات للسيرفر</div>
+      <div class="cd" id="cd">04:59</div>
+    </div>
+    <div class="warnline"><span>SRV 45.137.**.**</span><span id="pkts">2,941 pkts</span></div>
+  </div>
+
+  <div id="log"></div>
+
+  <div class="gate">
+    <div class="q">لإيقاف العملية اكتب الكلمة السرية: <span id="hintInline">•••</span></div>
+    <div class="field">
+      <input id="word" type="text" inputmode="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="اكتب هنا...">
+      <button id="go" type="button">إيقاف</button>
+    </div>
+    <div class="msg" id="msg"></div>
+  </div>
+</main>
+
+<div id="stop">
+  <div class="tick">✓</div>
+  <h2>تم إيقاف العملية</h2>
+  <p>تم قطع الاتصال المشبوه وإيقاف كل الأنشطة.<br>جهازك سليم ولا يوجد أي شيء يعمل في الخلفية.</p>
+  <div class="note">
+    <b>اطمن 😄</b> — الصفحة دي كانت مزحة من صاحبك اللي بعتلك اللينك.<br>
+    مفيش أي حاجة حقيقية حصلت: مفيش كاميرا، مفيش صور، مفيش ملفات، ومفيش أي بيانات خرجت من جهازك.
+  </div>
+  <div class="tag">NO DATA WAS COLLECTED</div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------------- state ---------------- */
+  var pct = 6;
+  var countdown = 299;              // 04:59
+  var files = 184;
+  var sizeMb = 63;
+  var pkts = 2941;
+  var attempts = 0;
+  var stopped = false;
+  var timers = [];
+  var kbTimer = null;
+
+  var $ = function(id){ return document.getElementById(id); };
+  var pctEl = $("pct"), barEl = $("barfill"), cdEl = $("cd"),
+      filesEl = $("files"), sizeEl = $("size"), pktsEl = $("pkts"),
+      logEl = $("log"), wordEl = $("word"), msgEl = $("msg"),
+      stopEl = $("stop"), hackEl = $("hack"), flashEl = $("flash"),
+      connEl = $("conn");
+
+  function pad(n){ return (n < 10 ? "0" : "") + n; }
+  function rnd(a,b){ return a + Math.floor(Math.random() * (b - a + 1)); }
+  function now(){ var d = new Date(); return pad(d.getHours()) + ":" + pad(d.getMinutes()) + ":" + pad(d.getSeconds()); }
+
+  /* ---------------- fake log ---------------- */
+  var lines = [
+    ["ok",   "جاري سحب الصور من معرض الجهاز..."],
+    ["bad",  "تم الوصول للكاميرا الأمامية"],
+    ["ok",   "قراءة جهات الاتصال — 1,284 جهة"],
+    ["warn", "استخراج محادثات واتساب..."],
+    ["ok",   "رفع الملفات إلى السيرفر — 12.4 MB"],
+    ["bad",  "تم تشغيل الميكروفون في الخلفية"],
+    ["ok",   "قراءة كلمات المرور المحفوظة"],
+    ["warn", "تحديد الموقع الجغرافي للجهاز..."],
+    ["ok",   "نسخ سجل المكالمات — 318 مكالمة"],
+    ["bad",  "تم فك تشفير مجلد الصور الخاصة"],
+    ["ok",   "جاري ضغط الملفات قبل الرفع..."],
+    ["warn", "سحب سجل التصفح والبحث..."],
+    ["ok",   "رفع الملفات إلى السيرفر — 31.8 MB"],
+    ["bad",  "تم الوصول إلى الحسابات المحفوظة"],
+    ["ok",   "قراءة شبكة الواي فاي المتصلة"],
+    ["warn", "إنشاء اتصال مشفّر بالقناة 4..."],
+    ["ok",   "سحب لقطات الشاشة المحفوظة"],
+    ["bad",  "تم الوصول إلى ملفات الجهاز"],
+    ["ok",   "رفع الملفات إلى السيرفر — 47.2 MB"],
+    ["warn", "تشفير نسخة من البيانات..."],
+    ["ok",   "إرسال البيانات إلى العقدة 03"],
+    ["bad",  "تم تجاوز حماية النظام"],
+    ["ok",   "جاري سحب الصور الخاصة (43 صورة)"],
+    ["warn", "قراءة الإشعارات والرسائل..."],
+    ["ok",   "رفع الملفات إلى السيرفر — 58.9 MB"],
+    ["bad",  "تم تفعيل الوصول عن بُعد"],
+    ["ok",   "إنشاء نسخة احتياطية من البيانات"],
+    ["warn", "جاري التحقق من الاتصال..."],
+    ["ok",   "سحب بيانات التطبيقات المثبتة"],
+    ["bad",  "تم الوصول إلى جهات الاتصال المفضلة"]
+  ];
+  var li = 0;
+
+  function addLog(kind, text){
+    var d = document.createElement("div");
+    d.className = "l";
+    d.innerHTML = '<span class="t">[' + now() + ']</span> ' +
+                  '<span class="' + kind + '">' + (kind === "bad" ? "✖ " : kind === "warn" ? "▲ " : "✔ ") + '</span>' +
+                  '<span class="dim">' + text + '</span>';
+    logEl.appendChild(d);
+    while (logEl.childNodes.length > 26) logEl.removeChild(logEl.firstChild);
+  }
+
+  /* ---------------- sound (Web Audio, generated) ---------------- */
+  var ac = null, master = null, sirenOsc = null, lfoGain = null, lfoOsc = null,
+      subOsc = null, noiseGain = null, beepTimer = null, audioOn = false;
+  var volume = 0.085;
+  var sirenRate = 0.62;
+
+  function makeNoise(){
+    var len = Math.floor(ac.sampleRate * 2);
+    var buf = ac.createBuffer(1, len, ac.sampleRate);
+    var data = buf.getChannelData(0);
+    for (var i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * 0.35;
+    var src = ac.createBufferSource();
+    src.buffer = buf; src.loop = true;
+    return src;
+  }
+
+  function buildAudio(){
+    var Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return false;
+    try { ac = new Ctx(); } catch (e) { return false; }
+
+    master = ac.createGain();
+    master.gain.value = 0.0001;
+    master.connect(ac.destination);
+
+    var lp = ac.createBiquadFilter();
+    lp.type = "lowpass"; lp.frequency.value = 2400;
+    lp.connect(master);
+
+    sirenOsc = ac.createOscillator();
+    sirenOsc.type = "sawtooth";
+    sirenOsc.frequency.value = 720;
+    sirenOsc.connect(lp);
+
+    lfoOsc = ac.createOscillator();
+    lfoOsc.type = "sine";
+    lfoOsc.frequency.value = sirenRate;
+    lfoGain = ac.createGain();
+    lfoGain.gain.value = 300;
+    lfoOsc.connect(lfoGain);
+    lfoGain.connect(sirenOsc.frequency);
+
+    subOsc = ac.createOscillator();
+    subOsc.type = "triangle";
+    subOsc.frequency.value = 92;
+    var subG = ac.createGain(); subG.gain.value = 0.35;
+    subOsc.connect(subG); subG.connect(lp);
+
+    var noise = makeNoise();
+    noiseGain = ac.createGain(); noiseGain.gain.value = 0.16;
+    var bp = ac.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = 1600; bp.Q.value = 0.8;
+    noise.connect(bp); bp.connect(noiseGain); noiseGain.connect(master);
+
+    sirenOsc.start(); lfoOsc.start(); subOsc.start(); noise.start();
+    return true;
+  }
+
+  function beep(){
+    if (!ac || ac.state !== "running" || stopped) return;
+    var t = ac.currentTime;
+    var o = ac.createOscillator(), g = ac.createGain();
+    o.type = "square"; o.frequency.value = 1180;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.55, t + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
+    o.connect(g); g.connect(master);
+    o.start(t); o.stop(t + 0.26);
+  }
+
+  function startAudio(){
+    if (!ac) { if (!buildAudio()) return; }
+    if (ac.state === "suspended") { ac.resume(); }
+    if (ac.state === "running" && !audioOn) {
+      audioOn = true;
+      master.gain.cancelScheduledValues(ac.currentTime);
+      master.gain.setValueAtTime(0.0001, ac.currentTime);
+      master.gain.exponentialRampToValueAtTime(volume, ac.currentTime + 0.8);
+      if (beepTimer) clearInterval(beepTimer);
+      beepTimer = setInterval(beep, 1400);
+      setInterval(function(){}, 1); // no-op keeps interval id alive pattern
+      beep();
+      connEl.textContent = "اتصال مباشر";
+    }
+  }
+
+  function louder(){
+    if (!ac) return;
+    volume = Math.min(0.26, volume + 0.055);
+    sirenRate = Math.min(1.6, sirenRate + 0.28);
+    if (master) {
+      master.gain.cancelScheduledValues(ac.currentTime);
+      master.gain.setTargetAtTime(volume, ac.currentTime, 0.15);
+    }
+    if (lfoOsc) lfoOsc.frequency.setTargetAtTime(sirenRate, ac.currentTime, 0.2);
+    if (beepTimer) { clearInterval(beepTimer); beepTimer = setInterval(beep, 700); }
+  }
+
+  function stopAudio(){
+    if (beepTimer) { clearInterval(beepTimer); beepTimer = null; }
+    if (!ac) return;
+    try {
+      if (master) {
+        master.gain.cancelScheduledValues(ac.currentTime);
+        master.gain.setTargetAtTime(0.0001, ac.currentTime, 0.05);
+      }
+      setTimeout(function(){ try { ac.close(); } catch(e){} ac = null; audioOn = false; }, 320);
+    } catch (e) {}
+  }
+
+  /* unlock audio on the first touch / click / key (mobile requires a gesture) */
+  function unlock(){
+    startAudio();
+    if (audioOn) {
+      document.removeEventListener("touchstart", unlock, true);
+      document.removeEventListener("touchend", unlock, true);
+      document.removeEventListener("click", unlock, true);
+      document.removeEventListener("keydown", unlock, true);
+    }
+  }
+  document.addEventListener("touchstart", unlock, true);
+  document.addEventListener("touchend", unlock, true);
+  document.addEventListener("click", unlock, true);
+  document.addEventListener("keydown", unlock, true);
+
+  /* ---------------- vibration (Android) ---------------- */
+  var vibTimer = null;
+  function vibrate(){
+    if (stopped || !navigator.vibrate) return;
+    try { navigator.vibrate([420, 180, 420, 700]); } catch (e) {}
+  }
+
+  /* ---------------- counters ---------------- */
+  function tick(){
+    if (stopped) return;
+
+    // progress: fast at first, crawls near 99
+    var step = pct < 60 ? Math.random() * 1.9 + 0.6
+             : pct < 88 ? Math.random() * 0.9 + 0.15
+             : Math.random() * 0.22 + 0.02;
+    pct = Math.min(99, pct + step);
+    pctEl.textContent = Math.floor(pct);
+    barEl.style.width = pct.toFixed(1) + "%";
+
+    files += Math.random() < 0.5 ? 0 : rnd(1, 9);
+    filesEl.textContent = files.toLocaleString("en-US");
+    sizeMb += Math.random() < 0.6 ? 0 : rnd(1, 4);
+    sizeEl.textContent = sizeMb;
+    pkts += rnd(3, 40);
+    pktsEl.textContent = pkts.toLocaleString("en-US") + " pkts";
+  }
+
+  function tickCountdown(){
+    if (stopped) return;
+    countdown--;
+    if (countdown <= 0) {
+      countdown = 59;
+      pct = Math.max(pct, 97);
+      addLog("bad", "انتهت المهلة — إعادة تشغيل عملية الرفع...");
+    }
+    cdEl.textContent = pad(Math.floor(countdown / 60)) + ":" + pad(countdown % 60);
+  }
+
+  function scheduleLogs(){
+    var next = function(){
+      if (stopped) return;
+      var item = lines[li % lines.length]; li++;
+      addLog(item[0], item[1]);
+      timers.push(setTimeout(next, rnd(520, 1250)));
+    };
+    timers.push(setTimeout(next, 300));
+  }
+
+  /* ---------------- gate ---------------- */
+  function normalize(s){
+    return String(s || "")
+      .replace(/[\u064B-\u0652\u0670\u0640]/g, "")   // diacritics + tatweel
+      .replace(/[\u0623\u0625\u0622\u0671]/g, "\u0627") // أ إ آ ٱ -> ا
+      .replace(/\u0649/g, "\u064A")                   // ى -> ي
+      .replace(/\s+/g, "")
+      .replace(/[.!،,؟?]/g, "")
+      .toLowerCase();
+  }
+  var RIGHT = { "انا": 1, "اني": 1 };
+
+  function wrong(){
+    attempts++;
+    louder();
+    vibrate();
+    bodyShake();
+    flashEl.classList.remove("on");
+    void flashEl.offsetWidth;
+    flashEl.classList.add("on");
+
+    if (attempts === 1) {
+      msgEl.className = "msg";
+      msgEl.textContent = "كلمة خاطئة! المحاولة مسجّلة — تم تسريع سحب البيانات.";
+    } else if (attempts === 2) {
+      msgEl.className = "msg";
+      msgEl.textContent = "خطأ مرة تانية! ⛔ رفع مستوى الوصول — البيانات بتترفع أسرع.";
+    } else {
+      msgEl.className = "msg";
+      msgEl.textContent = "⛔ محاولة غير مصرّح بها — تم قفل الإدخال ٣ ثواني.";
+      wordEl.disabled = true;
+      setTimeout(function(){ if (!stopped) { wordEl.disabled = false; } }, 3000);
+    }
+
+    pct = Math.min(99.5, pct + 4.5);
+    countdown = Math.max(12, countdown - 35);
+    addLog("bad", "محاولة إيقاف مرفوضة — الكلمة غير صحيحة");
+    if (attempts === 2) addLog("bad", "تم رفع صلاحيات الوصول إلى الحد الأقصى");
+    if (attempts >= 3) addLog("warn", "الرجاء المحاولة بعد 3 ثواني...");
+
+    wordEl.classList.remove("err");
+    void wordEl.offsetWidth;
+    wordEl.classList.add("err");
+    wordEl.value = "";
+    setTimeout(function(){ wordEl.classList.remove("err"); }, 700);
+  }
+
+  function bodyShake(){
+    document.body.classList.add("shake");
+    setTimeout(function(){ document.body.classList.remove("shake"); }, 1200);
+  }
+
+  function stopEverything(){
+    if (stopped) return;
+    stopped = true;
+    for (var i = 0; i < timers.length; i++) clearTimeout(timers[i]);
+    timers = [];
+    if (vibTimer) clearInterval(vibTimer);
+    try { if (navigator.vibrate) navigator.vibrate(0); } catch (e) {}
+    stopAudio();
+    document.body.classList.remove("shake");
+    hackEl.style.display = "none";
+    stopEl.classList.add("show");
+    if (window.scrollTo) window.scrollTo(0, 0);
+  }
+
+  function submit(){
+    if (stopped) return;
+    var v = normalize(wordEl.value);
+    if (!v) { msgEl.className = "msg"; msgEl.textContent = "اكتب الكلمة الأول."; return; }
+    if (RIGHT[v]) { stopEverything(); return; }
+    wrong();
+  }
+
+  $("go").addEventListener("click", submit);
+  wordEl.addEventListener("focus", function(){
+    if (kbTimer) { clearTimeout(kbTimer); kbTimer = null; }
+    hackEl.classList.add("kb");
+  });
+  wordEl.addEventListener("blur", function(){
+    // delay so tapping the button still lands where the finger was
+    kbTimer = setTimeout(function(){ hackEl.classList.remove("kb"); kbTimer = null; }, 450);
+  });
+  wordEl.addEventListener("keydown", function(e){
+    if (e.key === "Enter" || e.keyCode === 13) { e.preventDefault(); submit(); }
+  });
+
+  /* ---------------- go ---------------- */
+  // fill the panel instantly so the first screen already looks busy
+  var pre = [
+    ["ok",   "SECURE-GUARD: بدء الفحص الأمني للجهاز"],
+    ["bad",  "تم اكتشاف اتصال غير مصرّح به"],
+    ["ok",   "تم الاتصال بالسيرفر \u206645.137.**.**\u2069"],
+    ["warn", "تجاوز حماية النظام..."],
+    ["bad",  "تم الوصول للكاميرا الأمامية"],
+    ["ok",   "جاري سحب الصور من معرض الجهاز..."],
+    ["ok",   "قراءة جهات الاتصال — 1,284 جهة"],
+    ["warn", "استخراج محادثات واتساب..."],
+    ["ok",   "رفع الملفات إلى السيرفر — 12.4 MB"],
+    ["bad",  "تم تشغيل الميكروفون في الخلفية"],
+    ["ok",   "قراءة كلمات المرور المحفوظة"],
+    ["warn", "تحديد الموقع الجغرافي للجهاز..."],
+    ["ok",   "نسخ سجل المكالمات — 318 مكالمة"],
+    ["bad",  "تم فك تشفير مجلد الصور الخاصة"],
+    ["ok",   "جاري ضغط الملفات قبل الرفع..."],
+    ["warn", "سحب سجل التصفح والبحث..."],
+    ["ok",   "رفع الملفات إلى السيرفر — 31.8 MB"],
+    ["bad",  "تم الوصول إلى الحسابات المحفوظة"],
+    ["ok",   "قراءة شبكة الواي فاي المتصلة"],
+    ["warn", "إنشاء اتصال مشفّر بالقناة 4..."]
+  ];
+  for (var pi = 0; pi < pre.length; pi++) addLog(pre[pi][0], pre[pi][1]);
+  li = pre.length;
+
+  pctEl.textContent = Math.floor(pct);
+  barEl.style.width = pct + "%";
+  cdEl.textContent = "04:59";
+
+  scheduleLogs();
+  timers.push(setInterval(tick, 420));
+  timers.push(setInterval(tickCountdown, 1000));
+  vibTimer = setInterval(vibrate, 4200);
+
+  // try to start sound right away; mobile needs a gesture, handled by unlock()
+  startAudio();
+  setTimeout(function(){ if (!audioOn) { try { startAudio(); } catch(e){} } }, 400);
+
+  // keep the screen awake while the "attack" runs (no permission needed)
+  if (navigator.wakeLock && navigator.wakeLock.request) {
+    try { navigator.wakeLock.request("screen").catch(function(){}); } catch (e) {}
+  }
+})();
+</script>
+</body>
+</html>
